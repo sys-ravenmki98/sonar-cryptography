@@ -22,45 +22,47 @@ package com.ibm.plugin.translation;
 import com.ibm.engine.detection.DetectionStore;
 import com.ibm.enricher.Enricher;
 import com.ibm.mapper.ITranslationProcess;
-import com.ibm.mapper.model.*;
+import com.ibm.mapper.model.INode;
 import com.ibm.mapper.reorganizer.IReorganizerRule;
 import com.ibm.mapper.reorganizer.Reorganizer;
+import com.ibm.mapper.utils.Utils;
 import com.ibm.plugin.translation.translator.JavaTranslator;
+import java.util.Collections;
 import java.util.List;
 import javax.annotation.Nonnull;
+import org.jetbrains.annotations.Unmodifiable;
 import org.sonar.plugins.java.api.JavaCheck;
 import org.sonar.plugins.java.api.JavaFileScannerContext;
 import org.sonar.plugins.java.api.semantic.Symbol;
-import org.sonar.plugins.java.api.tree.*;
+import org.sonar.plugins.java.api.tree.Tree;
 
 public final class JavaTranslationProcess
         extends ITranslationProcess<JavaCheck, Tree, Symbol, JavaFileScannerContext> {
 
-    public JavaTranslationProcess(
-            @Nonnull JavaCheck rule, @Nonnull List<IReorganizerRule> reorganizerRules) {
-        super(rule, reorganizerRules);
+    public JavaTranslationProcess(@Nonnull List<IReorganizerRule> reorganizerRules) {
+        super(reorganizerRules);
     }
 
     @Override
     @Nonnull
-    public List<INode> initiate(
+    public @Unmodifiable List<INode> initiate(
             @Nonnull
                     DetectionStore<JavaCheck, Tree, Symbol, JavaFileScannerContext>
                             rootDetectionStore) {
         // 1. Translate
-        JavaTranslator javaTranslator = new JavaTranslator(rule);
+        JavaTranslator javaTranslator = new JavaTranslator();
         List<INode> translatedValues = javaTranslator.translate(rootDetectionStore);
-        com.ibm.mapper.utils.Utils.printNodeTree(translatedValues);
+        Utils.printNodeTree("translated", translatedValues);
 
         // 2. Reorganize
         Reorganizer javaReorganizer = new Reorganizer(reorganizerRules);
         List<INode> reorganizedValues = javaReorganizer.reorganize(translatedValues);
-        // com.ibm.mapper.utils.Utils.printNodeTree(reorganizedValues);
+        Utils.printNodeTree("reorganised", reorganizedValues);
 
         // 3. Enrich
         Enricher.enrich(reorganizedValues);
-        // com.ibm.mapper.utils.Utils.printNodeTree(reorganizedValues);
+        Utils.printNodeTree("enriched", reorganizedValues);
 
-        return reorganizedValues;
+        return Collections.unmodifiableList(reorganizedValues);
     }
 }

@@ -27,12 +27,9 @@ import javax.annotation.Nonnull;
 
 public abstract class ITranslationProcess<R, T, S, P> {
 
-    @Nonnull protected final R rule;
     @Nonnull protected final List<IReorganizerRule> reorganizerRules;
 
-    protected ITranslationProcess(
-            @Nonnull R rule, @Nonnull List<IReorganizerRule> reorganizerRules) {
-        this.rule = rule;
+    protected ITranslationProcess(@Nonnull List<IReorganizerRule> reorganizerRules) {
         this.reorganizerRules = reorganizerRules;
     }
 
