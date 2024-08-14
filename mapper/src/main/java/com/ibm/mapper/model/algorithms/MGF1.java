@@ -29,6 +29,6 @@ public final class MGF1 extends Algorithm implements MaskGenerationFunction {
 
     public MGF1(@Nonnull DetectionLocation detectionLocation) {
         super("MGF1", MaskGenerationFunction.class, detectionLocation);
-        this.append(new Oid("1.2.840.113549.1.1.8", detectionLocation));
+        this.put(new Oid("1.2.840.113549.1.1.8", detectionLocation));
     }
 }
