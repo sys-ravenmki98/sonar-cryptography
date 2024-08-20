@@ -21,7 +21,7 @@ package com.ibm.engine.model;
 
 import javax.annotation.Nonnull;
 
-public class ValueAction<T> extends AbstractValue<T> implements IAction<T> {
+public final class ValueAction<T> extends AbstractValue<T> implements IAction<T> {
 
     @Nonnull private final String value;
     @Nonnull private final T location;
