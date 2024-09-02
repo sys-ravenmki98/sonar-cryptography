@@ -21,7 +21,6 @@ package com.ibm.enricher.algorithm;
 
 import com.ibm.enricher.IEnricher;
 import com.ibm.mapper.model.INode;
-import com.ibm.mapper.model.Signature;
 import com.ibm.mapper.model.algorithms.RSA;
 import org.jetbrains.annotations.NotNull;
 
@@ -30,9 +29,6 @@ public class RSAEnricher implements IEnricher, IEnrichWithDefaultKeySize {
     @NotNull @Override
     public INode enrich(@NotNull INode node) {
         if (node instanceof RSA rsa) {
-            if (rsa.is(Signature.class)) {
-                return enrichSignature(rsa);
-            }
             return enrich(rsa);
         }
         return node;
@@ -40,10 +36,6 @@ public class RSAEnricher implements IEnricher, IEnrichWithDefaultKeySize {
 
     @NotNull private RSA enrich(@NotNull RSA rsa) {
         this.applyDefaultKeySizeForJca(rsa, 2048);
-        return rsa;
-    }
-
-    @NotNull private RSA enrichSignature(@NotNull RSA rsa) {
         return rsa;
     }
 }
