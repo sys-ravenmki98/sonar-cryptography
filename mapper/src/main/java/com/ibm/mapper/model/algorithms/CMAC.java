@@ -21,16 +21,23 @@ package com.ibm.mapper.model.algorithms;
 
 import com.ibm.mapper.model.Algorithm;
 import com.ibm.mapper.model.BlockCipher;
+import com.ibm.mapper.model.Cipher;
 import com.ibm.mapper.model.Mac;
 import com.ibm.mapper.utils.DetectionLocation;
+import javax.annotation.Nonnull;
 import org.jetbrains.annotations.NotNull;
 
 public final class CMAC extends Algorithm implements Mac {
     // https://en.wikipedia.org/wiki/One-key_MAC
-    private static final String NAME = "CMAC"; // OMAC, OMAC1, AES-CMAC
+    private static final String NAME = "CMAC";
 
     public CMAC(@NotNull DetectionLocation detectionLocation) {
         super(NAME, Mac.class, detectionLocation);
+    }
+
+    public CMAC(@Nonnull Cipher cipher) {
+        super(NAME, Mac.class, cipher.getDetectionContext());
+        this.put(cipher);
     }
 
     @Override
