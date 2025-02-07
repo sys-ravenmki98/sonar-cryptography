@@ -1,6 +1,6 @@
 /*
  * SonarQube Cryptography Plugin
- * Copyright (C) 2024 IBM
+ * Copyright (C) 2025 IBM
  *
  * Licensed to the Apache Software Foundation (ASF) under one or more
  * contributor license agreements.  See the NOTICE file distributed with
@@ -17,12 +17,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.ibm.mapper.model.algorithms.kyber;
+package com.ibm.mapper.model.algorithms;
 
 import com.ibm.mapper.model.Algorithm;
 import com.ibm.mapper.model.INode;
-import com.ibm.mapper.model.KeyEncapsulationMechanism;
+import com.ibm.mapper.model.MessageDigest;
 import com.ibm.mapper.model.ParameterSetIdentifier;
+import com.ibm.mapper.model.Signature;
 import com.ibm.mapper.utils.DetectionLocation;
 import java.util.Optional;
 import javax.annotation.Nonnull;
@@ -43,34 +44,48 @@ import javax.annotation.Nonnull;
  * <h3>Other Names and Related Standards</h3>
  *
  * <ul>
- *   <li>Module-Lattice-Based Key-Encapsulation
- *   <li>Standardized version of Kyber
+ *   <li>Module-Lattice-Based Digital Signature
+ *   <li>Standardized version of Dilithium
  * </ul>
  */
-public class MLKEM extends Algorithm implements KeyEncapsulationMechanism {
+public class MLDSA extends Algorithm implements Signature {
+    private static final String NAME = "ML-DSA";
 
-    private static final String NAME = "ML-KEM";
-
-    /** Returns a name of the form "ML-KEM-XXX" where XXX is the parameter set identifer */
+    /** Returns a name of the form "ML-DSA-XXX" where XXX is the parameter set identifer */
     @Override
     @Nonnull
     public String asString() {
-        StringBuilder builtName = new StringBuilder(this.name);
-
+        StringBuilder builtName =
+                new StringBuilder(
+                        this.hasChildOfType(MessageDigest.class)
+                                .map(node -> node.asString() + "with" + this.name)
+                                .orElse(this.name));
         Optional<INode> parameterSetIdentifier = this.hasChildOfType(ParameterSetIdentifier.class);
-
         parameterSetIdentifier.ifPresent(node -> builtName.append("-").append(node.asString()));
         return builtName.toString();
     }
 
-    public MLKEM(@Nonnull DetectionLocation detectionLocation) {
-        super(NAME, KeyEncapsulationMechanism.class, detectionLocation);
+    public MLDSA(@Nonnull DetectionLocation detectionLocation) {
+        super(NAME, Signature.class, detectionLocation);
     }
 
-    public MLKEM(int parameterSetIdentifier, @Nonnull DetectionLocation detectionLocation) {
+    public MLDSA(@Nonnull MessageDigest preHash) {
+        this(preHash.getDetectionContext());
+        this.put(preHash);
+    }
+
+    public MLDSA(int parameterSetIdentifier, @Nonnull DetectionLocation detectionLocation) {
         this(detectionLocation);
         this.put(
                 new ParameterSetIdentifier(
                         String.valueOf(parameterSetIdentifier), detectionLocation));
+    }
+
+    public MLDSA(int parameterSetIdentifier, @Nonnull MessageDigest preHash) {
+        this(preHash.getDetectionContext());
+        this.put(preHash);
+        this.put(
+                new ParameterSetIdentifier(
+                        String.valueOf(parameterSetIdentifier), preHash.getDetectionContext()));
     }
 }
