@@ -39,7 +39,8 @@ public final class JcaAlgorithmParameterSpec {
                         JcaPSSParameterSpec.rules().stream(),
                         JcaMGF1ParameterSpec.rules().stream(),
                         JcaDHGenParameterSpec.rules().stream(),
-                        JcaDHParameterSpec.rules().stream())
+                        JcaDHParameterSpec.rules().stream(),
+                        JcaGCMParameterSpec.rules().stream())
                 .flatMap(i -> i)
                 .toList();
     }
